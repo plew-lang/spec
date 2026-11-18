@@ -44,7 +44,7 @@ diverge fn fatal(message~: String) {
 
 ## 戻り値（`return` は明示）
 
-関数は**末尾式を暗黙に返しません**（Rust と異なる）。`()` 以外の値を返すには `return` を書きます。`give` は[ブロック式](../03-expressions/11-control-flow.md)（`if`／`match` のアームや `val x = { … give v }`）専用で、関数本体の戻り値にはなりません。
+関数は**末尾式を暗黙に返しません**（Rust と異なる）。`()` 以外の値を返すには `return` を書きます。`give` は[自身が属するブロックの結果](../03-expressions/11-control-flow.md#ブロックと-give-文)を渡します。関数本体に直接書くことはできません。
 
 戻り型を持つ（`()` 以外の）関数は、**全ての経路で `return` または発散して抜けなければコンパイルエラー**です（末尾に到達して値を返さない「素通り」は、未初期化の値を黙って返すことになるため loud に拒否します。[発散規則](../03-expressions/11-control-flow.md)に従い、`diverge fn` の呼び出し・両枝が発散する `if`/`else`・全アームが発散する網羅 `match`・脱出 `break` のない `while true` は「発散」と見なされます）。
 
