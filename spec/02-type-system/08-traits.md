@@ -153,7 +153,33 @@ impl Counter as Iterator {
 - **型引数（多重 conformance）と関連型（出力）の使い分け**: 入力＝呼ぶ側が選び 1 型に複数 conformance あり得るものは**型引数**にする（`Add[Rhs]`：`Vec` は `Add[Vec]` と `Add[F64]` の両方に準拠できる）。出力＝impl が一意に決めるものは**関連型**（`type Output`・`Iterator.Item`）。1 つのトレイトが両方を持ってよい（`Add[Rhs] { type Output }`）。複数 conformance のメソッドは引数型で区別される**オーバーロード**になる（→ [メソッドのオーバーロード](07-methods-impl.md)、[型変換と演算子](../03-expressions/12-operators.md)）。
 - 関連型は**型の名前空間**に属し、メソッド・フィールドのオーバーロード集合とは別。関連型名がメソッド名と衝突することはない。`type Name = …` の充足に `via` は使わない（直接束ねる）。
 - **制約を付けられる**: `type Item: Format` のように要求側で制約を課せる。impl はその制約を満たす型で束ねる。ベア `type Item` は制約なし。
-- **外部からの射影の正規形は `T#Trait[Args].Item`**: 型変数経由で関連型を名指すときは、`#Trait` で関連型の出どころを明示し、trait が位置型引数を持つならその **全位置引数を必ず** `[...]` に書く。これは値メソッドの `a#P.foo()` と同じ「源の選択」であり、さらに trait instance を一意にする指定である。引数なし trait は `T#Iterator.Item` のように `[]` を省く。`T#Convert.Output` のように parameterized trait の引数を省く形は、たとえ現在の conformance が一つだけでも reject する（後から別 instance が加わって意味が変わるため）。関連型束縛 `Item = X` は出力を検査する制約であり、射影の instance 選択には書かない。`T.Item` は、`T` の制約集合から **完全な trait instance と `Item`** が一意に定まる場合だけの短縮形である。
+- **外部からの射影の正規形は `T#Trait[Args].Item`**: 型変数経由で関連型を名指すときは、`#Trait` で関連型を探す起点のtrait instanceを明示し、trait が位置型引数を持つならその **全位置引数を必ず** `[...]` に書く。これは値メソッドの `a#P.foo()` と同じ「源の選択」であり、さらに trait instance を一意にする指定である。引数なし trait は `T#Iterator.Item` のように `[]` を省く。`T#Convert.Output` のように parameterized trait の引数を省く形は、たとえ現在の conformance が一つだけでも reject する（後から別 instance が加わって意味が変わるため）。関連型束縛 `Item = X` は出力を検査する制約であり、射影の instance 選択には書かない。`T.Item` は、`T` の制約集合を探索の起点として、関連型の宣言元とその完全なtrait instanceが一意に定まる場合の短縮形である。
+
+#### 継承を含む関連型の一意性
+
+`T.Item` と `T#Trait[Args].Item` は、探索の起点だけが異なり、同じ一意性規則を使います。前者はTの利用可能な制約集合、後者は明示した完全なtrait instanceを起点とし、そこから継承したtrait instanceも対象にします。子trait自身に関連型の宣言がなくても、一意に解決できれば子trait経由の射影を許可します。trait viewを作るための準拠・可視性の条件は通常どおり必要で、射影の表記から準拠を生成しません。
+
+候補の同一性は、**関連型の宣言、宣言元traitのowner、およびその全位置型引数**で判定します。継承辺の型引数を置換してから比較し、同じ候補へ複数経路で到達しても一候補とします。異なる宣言またはtrait instanceは、同名でも、結果の具体型が等しくても別候補です。候補がなければエラー、複数なら曖昧さのエラーです。この重複除去は関連型名の解決に限り、準拠の根拠・経路の有効性や一意性を省略するものではありません。
+
+```plew
+trait Parent { type Output }
+trait Child: Parent {}
+
+fn example[T](value: T, output: T#Child.Output) where T: Child {
+    // T.Output、T#Child.Output、T#Parent.Output は同じ関連型を指す。
+}
+
+trait First { type Output }
+trait Second { type Output }
+trait Both: First + Second {}
+
+fn ambiguous[T](value: T) where T: Both {
+    // T.Output と T#Both.Output は曖昧。
+    // T#First.Output または T#Second.Output で範囲を指定する。
+}
+```
+
+型引数付きの別の例として、`trait Parent[A] { type Output }` と `trait Child[B]: Parent[Array[B]] {}` を定義した場合、`T#Child[I64].Output` は `T#Parent[Array[I64]].Output` を候補とします。異なる位置型引数を持つ親instanceは、同じ関連型宣言へ到達しても別候補です。ダイヤモンド継承で同じ完全な親instance・同じ関連型宣言へ到達するだけなら曖昧にはなりません。
 
 ```plew
 fn first[T](it: T) -> Optional[T.Item] where T: Iterator {   // T.Item は T#Iterator.Item の短縮
@@ -180,7 +206,7 @@ fn decode[T](value: T) -> T#Convert[String].Output
 // `T#Convert.Output` はエラー: Convert の instance が未指定。
 ```
 
-関連型の射影は、メソッド解決とは名前空間が別ですが、曖昧さの扱いは同じです。型自身の inherent メソッドがあればベアの `x.foo()` はそれを既定にでき、トレイト由来の同名メソッドは `x#P.foo()` で選べます。一方、関連型には inherent privileged に相当する実体メンバが無いので、同名関連型が複数あれば `T#Trait.Name` で源を明示します。`via` で `fn bar() via foo` と束ねた場合は、要求名 `bar` もベアの呼び名として加わります（後述）。
+関連型の射影は、メソッド解決とは名前空間が別ですが、曖昧さの扱いは同じです。型自身の inherent メソッドがあればベアの `x.foo()` はそれを既定にでき、トレイト由来の同名メソッドは `x#P.foo()` で選べます。一方、関連型には inherent privileged に相当する実体メンバが無いので、同名関連型が複数あれば `T#Trait.Name` で探索範囲を絞ります。指定したtraitの継承範囲内でも複数候補が残る場合は、さらに宣言元などのtrait instanceを指定します。`via` で `fn bar() via foo` と束ねた場合は、要求名 `bar` もベアの呼び名として加わります（後述）。
 
 #### トレイト名の `[...]`（型引数と関連型束縛）
 
