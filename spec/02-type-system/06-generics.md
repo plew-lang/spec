@@ -128,6 +128,8 @@ val n = parse[I32](text: input)   // 型引数 I32 を明示
 
 型パラメータへの制約を表現します。各述語は **`型: 制約`** の形です（`T: Eq + Format`、関連型射影への制約 `T#Iterator.Item: Format` も書けます）。関連型射影は [トレイト](08-traits.md#関連型associated-type) の通り、正規形 `T#Trait[Args].Item` を使います。trait が位置型引数を持つなら `Args` は必須で、引数なしなら省けます。`T.Item` は完全な trait instance が一意な場合だけの短縮です。
 
+カンマで区切った述語はすべて満たす必要があり、同じ主語を複数回書けます。同じ主語・同じ trait instance に対する関連型束縛は、分けてもまとめても同じ条件です。たとえば、`where T: Output[Tag = Bool], T: Output[Item = I64]` は `where T: Output[Tag = Bool, Item = I64]` と同じ意味で、述語の順序によって型検査の結果は変わりません。
+
 ```plew
 fn func[T](param: T) where T: Eq + Format {
     // 処理

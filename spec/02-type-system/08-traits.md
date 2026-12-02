@@ -219,7 +219,7 @@ fn g[T](x: T) where T: Add[Vec] { /* ... */ }                          // 位置
 
 ### トレイトの継承（supertrait）
 
-`trait Sub: Super` は、`Sub` への準拠に `Super` への準拠を要求します（`where T: Trait` と同じく `:` は制約）。複数指定は **`+`** で連結します（`trait Sub: A + B`）。`where T: A + B` と同じく、`+` は**同一の主語（ここでは `Self`）に制約を重ねる**意味で、別々の主語を並べる `,` とは役割が違います。関連型の束縛も同じ記法で書けます（`trait FooIterator: Iterator[Item = Foo] + Format {}`）。
+`trait Sub: Super` は、`Sub` への準拠に `Super` への準拠を要求します（`where T: Trait` と同じく `:` は制約）。複数指定は **`+`** で連結します（`trait Sub: A + B`）。`where T: A + B` と同じく、`+` は**一つの主語（ここでは `Self`）に制約を重ねる**意味です。`where` ではカンマで述語を区切り、各述語に主語を書きます。関連型の束縛も同じ記法で書けます（`trait FooIterator: Iterator[Item = Foo] + Format {}`）。
 
 ```plew
 trait BoundedStepper: Stepper {
