@@ -8,7 +8,8 @@ Record every decision that changes the meaning of the language specification fro
 
 Use one Markdown file per decision, with a descriptive English filename such as `remove-newtype.md`. Keep a decision that spans several chapters in one file and commit it with the specification changes.
 
-- List the title, decision date, and any shared references once above the two language sections. Write the body under `## English` and `## 日本語` in that order. Keep the two versions aligned when editing the record.
+- The only required metadata are the bilingual title on the first line (`# English title / 日本語タイトル`) and the decision date, written once on its own line before the body (`- Decision date: YYYY-MM-DD`). Put any shared links between the date and the body.
+- Write the body under `## English` and `## 日本語` in that order. Keep the two versions aligned when editing the record.
 - Preserve what the specification diff cannot show, including the decision, its rationale, and the alternatives considered and how they were evaluated. Include examples, precedents, impacts, and conditions for reconsideration where relevant. Use enough detail to explain the judgment.
 - Use the Git diff to trace the specification before and after the change. The [specification](../SPEC.md) defines the current language rules. If an earlier record exists for the decision, link to it from the new record.
 
@@ -26,7 +27,8 @@ Generate chronological lists or filters from Markdown if they become useful. SQL
 
 一つの決定につき、このディレクトリに `remove-newtype.md` のように内容が分かる英語名の Markdown ファイルを一つ置きます。複数章にまたがる決定も一つにまとめ、仕様本文を更新するコミットに含めます。
 
-- タイトル・決定日・共通の参照先は言語別の節より前に一度だけ記載します。本文は `## English`、`## 日本語` の順に両言語で記載し、更新時も内容をそろえます。
+- 必須のメタデータは、先頭行の日英タイトル（`# English title / 日本語タイトル`）と決定日の二つです。決定日は本文より前に独立した行（`- Decision date: YYYY-MM-DD`）で一度だけ記載します。共通の参照リンクは必要に応じて日付と本文の間に置きます。
+- 本文は `## English`、`## 日本語` の順に両言語で記載し、更新時も内容をそろえます。
 - 決定内容、理由、検討した代案とその評価など、仕様の差分から読み取れない判断材料を残します。必要に応じて具体例、先例、影響、再検討の条件を含めます。分量は判断を理解するのに必要な範囲とします。
 - 変更前後の仕様は Git 差分からたどれます。現行の言語規則は [仕様書](../SPEC.md) に置きます。以前の決定記録がある場合は、新しい記録からリンクします。
 
