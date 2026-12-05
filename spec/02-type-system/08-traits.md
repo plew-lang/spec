@@ -340,7 +340,7 @@ for val s in shapes {
 }
 ```
 
-`any P` は**第一級の型**で、型を書ける場所すべて（変数・フィールド・引数・戻り値・ジェネリック引数 `Array[any P]`・関連型束縛・[newtype](10-newtype.md) の underlying）に置けます。戻り値にも使えるので、具体型を隠す opaque な戻り（Swift の `some`）は別に設けず、存在型 `any` に一本化します。
+`any P` は**第一級の型**で、型を書ける場所すべて（変数・フィールド・引数・戻り値・ジェネリック引数 `Array[any P]`・関連型束縛）に置けます。戻り値にも使えるので、具体型を隠す opaque な戻り（Swift の `some`）は別に設けず、存在型 `any` に一本化します。
 
 ### コピー能力による二分類
 
@@ -498,7 +498,7 @@ Q準拠もインターフェースの保証とするなら、`trait P: Q`のよ�
 
 | 種別 | トレイト | 演算子・用途 |
 | --- | --- | --- |
-| 変換（全域） | `From[Source]` | `x as T`（無名 factory `(from:)`・必ず成功。`try` のエラー変換も。newtype⇔元型の `as` だけは From でなくゼロコスト再タグ） |
+| 変換（全域） | `From[Source]` | `x as T`（無名 factory `(from:)`・必ず成功。`try` のエラー変換も） |
 | 変換（可謬） | `TryFrom[Source]` | `<T.checked source=… />`（fallible factory `checked`・関連型 `Error`・`Result[Self, Error]`。`as` 糖衣なし） |
 | 算術 | `Add[Rhs]` / `Sub[Rhs]` / `Mul[Rhs]` / `Div[Rhs]` | `+ - * /`・結果型は `type Output` |
 | 等価 | `Eq`（型引数なし・右辺 `Self`） | `== !=` |

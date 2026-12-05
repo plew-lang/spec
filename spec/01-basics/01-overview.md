@@ -15,7 +15,7 @@ Plew は、複雑な状態を持つクライアントと、それを支える AP
 
 ```
 pub, get, type, val, mut, async, spawn, await, loop, break, continue,
-give, return, panic, where, enum, struct, newtype, assoc, extension, impl, via, trait, fn, macro, macrointerface,
+give, return, panic, where, enum, struct, assoc, extension, impl, via, trait, fn, macro, macrointerface,
 factory, borrow, inout, move, unique, allowunique, autounique, sendable, nonsendable, deinit, guard, while, for, in, if, else,
 match, as, self, Self, extern, repr, use, part, only, try, true, false
 ```

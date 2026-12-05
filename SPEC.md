@@ -8,6 +8,8 @@ Plew は、複雑な状態を持つクライアントと、それを支える AP
 
 ## 目次
 
+番号はコンパイラの診断などで使う仕様参照 ID です。
+
 ### 第Ⅰ部 言語の基礎
 
 1. [概要・基本構文](spec/01-basics/01-overview.md) — 概要、命名規則、キーワード、コメント
@@ -22,7 +24,6 @@ Plew は、複雑な状態を持つクライアントと、それを支える AP
 7. [メソッドと impl](spec/02-type-system/07-methods-impl.md) — impl、メソッド、関連関数／関連値、メソッドのオーバーロード、無名 impl のコヒーレンス
 8. [トレイト](spec/02-type-system/08-traits.md) — 定義（要求＋提供メソッドは `impl Trait`、外部 surface は `pub impl Trait`）、関連型、継承（supertrait）、準拠と via、値型としての利用（存在型 `any`）、標準トレイト
 9. [拡張システム](spec/02-type-system/09-extensions.md) — extension、`#` による拡張適用、orphan rule、ビューの型扱い（暗黙キャストなし）
-10. [newtype（名目型）](spec/02-type-system/10-newtype.md) — 実装の継承と Self 置換、as による再タグ
 
 ### 第Ⅲ部 式・制御・エラー
 

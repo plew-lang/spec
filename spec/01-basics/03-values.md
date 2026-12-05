@@ -128,7 +128,7 @@ impl File {
 - workerに束縛される資源などは、フィールドが数値だけでも`nonsendable struct` / `nonsendable enum`と宣言できます。型修飾の順序は可視性、所有権（unique / autounique）、sendability、宣言種別です。逆向きの`sendable struct`宣言はありません。
 - 通常のRefとMutableRefはTにかかわらずnonsendableです。FrozenRef[T]とMutexRef[T]はTのsendabilityに従います。WeakRef[R]は昇格先Rのsendabilityに従います。参照先を保持するこれらの標準型では、単なる物理フィールドの形ではなく各型の保持契約を使います。
 - nonsendableをFrozenRefやMutexRefで包んでもsendableにはなりません。公開のsyncable能力や、利用状況からnonsendableを越境させる例外は設けません。
-- [newtype](../02-type-system/10-newtype.md#unique-と-sendability-の継承)はunderlyingの性質を継承します。[存在型](../02-type-system/08-traits.md#存在型の-sendability)と[関数値](04-functions.md#sendable-クロージャ)は明示的に保存したsendable保証を使い、消去後の実体から保証を推測して復活させません。
+- [存在型](../02-type-system/08-traits.md#存在型の-sendability)と[関数値](04-functions.md#sendable-クロージャ)は明示的に保存したsendable保証を使い、消去後の実体から保証を推測して復活させません。
 
 保証にはメソッド、operator、暗黙コピー・フィールド破棄、deinit、外部資源の解放も含めます。deinitがglobalのmut valにアクセスするなど、別workerで安全に使用・破棄できない型は送信できません。thread-affineな外部資源はnonsendableで表します。FFI raw pointer / opaque handleは外部値としてsendableが既定ですが、外部の別名・寿命・同期は[FFI利用者の責任](../04-execution/15-modules.md#ffiの安全性と借用の責任)です。
 

@@ -16,7 +16,6 @@
 - [メソッドと impl](02-type-system/07-methods-impl.md)
 - [トレイト](02-type-system/08-traits.md)
 - [拡張システム](02-type-system/09-extensions.md)
-- [newtype（名目型）](02-type-system/10-newtype.md)
 
 # 第Ⅲ部 式・制御・エラー
 
