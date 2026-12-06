@@ -130,6 +130,10 @@ val n = parse[I32](text: input)   // 型引数 I32 を明示
 
 カンマで区切った述語はすべて満たす必要があり、同じ主語を複数回書けます。同じ主語・同じ trait instance に対する関連型束縛は、分けてもまとめても同じ条件です。たとえば、`where T: Output[Tag = Bool], T: Output[Item = I64]` は `where T: Output[Tag = Bool, Item = I64]` と同じ意味で、述語の順序によって型検査の結果は変わりません。
 
+`where` の各trait述語には、宣言の型環境にある型パラメータへの依存が必要です。主語、traitの位置型引数、関連型束縛の右辺を含めて判定し、`+` で連結した条件も一つずつ検査します。型パラメータに依存しない述語は、準拠の成否にかかわらず宣言を検査する時点でコンパイルエラーです。`Plain: P` は拒否し、`Plain: Convert[T]` と `Plain: P[Item = T]` は型引数 `T` を制約できる形です。
+
+`Self` は宣言位置で表す型に従います。trait自身の抽象的な `Self` や `Box[T]` を表す `Self` は型パラメータに依存し、`Plain` を表す `Self` は固定型です。依存の判定はこの宣言の束縛に基づき、呼び出しでの具体化や同じ `where` 句の述語による推論を待ちません。
+
 ```plew
 fn func[T](param: T) where T: Eq + Format {
     // 処理
