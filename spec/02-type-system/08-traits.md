@@ -227,6 +227,8 @@ fn f[T](x: T) where T: Convert[I64] {}     // OK
 
 位置型引数には既定値も推論もなく、引数を省いた制約はどの trait instance を要求するのかを定めません。射影で全位置引数を要求する規則（`T#Convert.Output` の reject）と同じ理由であり、制約をいったん受理して、それを通す射影（`T.Output`）の時点で初めて拒否する形にはしません。関連型束縛は省略できます（`where T: Iterator` は `Item` を束縛しない制約）。
 
+準拠を宣言する impl 見出し（`impl 型 as Trait[...]`）も同じです。準拠は一つの完全な trait instance に対して宣言するので、位置型引数を省いた `impl Vector as Add` は見出しの位置でコンパイルエラーで、`impl Vector as Add[Vector]` と書きます。
+
 ### トレイトの継承（supertrait）
 
 `trait Sub: Super` は、`Sub` への準拠に `Super` への準拠を要求します（`where T: Trait` と同じく `:` は制約）。複数指定は **`+`** で連結します（`trait Sub: A + B`）。`where T: A + B` と同じく、`+` は**一つの主語（ここでは `Self`）に制約を重ねる**意味です。`where` ではカンマで述語を区切り、各述語に主語を書きます。関連型の束縛も同じ記法で書けます（`trait FooIterator: Iterator[Item = Foo] + Format {}`）。

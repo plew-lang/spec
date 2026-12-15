@@ -92,7 +92,7 @@ exit(code: <ExitCode.status code=42U8 />)
 - メソッド・演算子のバインドは「**レシーバの型 ＋ 有効な `#Ext`**」だけで決まり、use スコープに依存しません（→ [拡張](../02-type-system/09-extensions.md)）。
 - 演算子・構文 → トレイトの対応（`+`↔`Add`、`for`↔`Iterable`/`Iterator`、`xs[i]`↔`Index`、`[k:v]` のキー境界↔`Hash` など）は**コンパイラ内部の固定脱糖表**で、名前空間の住人ではありません。`a + b` を書くモジュールが何も `use` していなくても動きます。
 
-トレイト名を書く必要があるのは `where T: Add[T]`・`any Iterator[Item=I32]`・`impl MyVec as Add` のように**自分でジェネリック/トレイト/impl を書く＝定義地点**だけで、そこでは他の名前と同じく `use` します（組み込みの演算子トレイトも標準ライブラリから `use`）。`xs.sort()` を**呼ぶ**側には波及しません ── `sort` 側の `where T: Ord` は定義地点に書いてあり、呼び出しは型に対して解決されるからです。
+トレイト名を書く必要があるのは `where T: Add[T]`・`any Iterator[Item=I32]`・`impl MyVec as Add[MyVec]` のように**自分でジェネリック/トレイト/impl を書く＝定義地点**だけで、そこでは他の名前と同じく `use` します（組み込みの演算子トレイトも標準ライブラリから `use`）。`xs.sort()` を**呼ぶ**側には波及しません ── `sort` 側の `where T: Ord` は定義地点に書いてあり、呼び出しは型に対して解決されるからです。
 
 同じ境界は `#` にも適用します。`a#P.foo()`／`A#P` は trait `P` を**名前として選択**するので `P` の use が必要です。`a.foo()`／`a + b` のように trait を暗黙に経由する操作は use 不要ですが、`impl`・`where`・`any`・`#Trait`・`T#Trait.Item` のように trait 名を直接書く操作は use 必須です。`#Ext` も同様に extension 名を選ぶので、その extension を use で束縛している必要があります。
 
