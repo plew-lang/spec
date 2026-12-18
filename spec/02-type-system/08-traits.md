@@ -453,6 +453,21 @@ spawn { render(transferable) } // OK
 
 `any P` を作るには、P の**型引数と関連型をすべて指定**しなければなりません（未指定は禁止）。
 
+指定が要る関連型には、P が**継承した親traitの関連型**も含みます。継承辺の束縛（`trait N: Source[I32, Item = I64]`）で確定していない親の関連型は、P の `[...]` に `名前 = 型` で書きます。継承辺で確定済みの関連型は書かなくてよく、書いた場合は継承辺の束縛と同じ合流規則に従います（等しいと証明できなければエラー）。名前だけでは一つの関連型に決まらない場合（別々の親instanceに同名の未確定の関連型がある場合）は、指定が曖昧なためエラーです。
+
+```plew
+trait Source[A] { type Item }
+trait L: Source[I32] {}
+trait N: Source[I32, Item = I64] {}
+trait L2: Source[I32, Item = Out] { type Out }
+trait M: L2 + Source[I32, Item = I64] {}
+
+any L                  // Error：継承した Source[I32] の Item が未指定
+any L[Item = I64]      // OK：親の関連型を L の [...] で指定
+any N                  // OK：Item は継承辺で I64 に確定済み
+any M[Out = I64]       // OK：書いた Out = I64 から、二経路の Item がともに I64 と導ける
+```
+
 ```plew
 any Iterator                        // Error：関連型 Item が未束縛
 any Iterator[Item = I32]            // OK
