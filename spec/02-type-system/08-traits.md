@@ -181,6 +181,26 @@ fn ambiguous[T](value: T) where T: Both {
 
 型引数付きの別の例として、`trait Parent[A] { type Output }` と `trait Child[B]: Parent[Array[B]] {}` を定義した場合、`T#Child[I64].Output` は `T#Parent[Array[I64]].Output` を候補とします。異なる位置型引数を持つ親instanceは、同じ関連型宣言へ到達しても別候補です。ダイヤモンド継承で同じ完全な親instance・同じ関連型宣言へ到達するだけなら曖昧にはなりません。
 
+#### 合流した継承の関連型束縛は等しくなければならない
+
+継承辺で親traitの関連型を束縛でき（`trait Sub: Parent[Item = Foo]`）、同じ完全な親instanceへ複数経路から到達すると、それらの束縛は一つの関連型を同時に制約します。**合流した束縛は互いに等しいと証明できなければならず、証明できない制約はそれを書いた位置でエラー**です。この規則は `any P[...]` と `where` 制約（複数の制約の組み合わせを含む）に共通で、型を書いた時点で判定します。宣言されたtrait自体は、型引数次第で合流しない使い方があるためエラーにしません。
+
+```plew
+trait Source[A] { type Item }
+trait Pair[A, B]: Source[A, Item = I64] + Source[B, Item = String] {}
+trait Pair2[A, B, C, D]: Source[A, Item = C] + Source[B, Item = D] {}
+trait Same[A, B]: Source[A, Item = I64] + Source[B, Item = I64] {}
+
+fn a(p: any Pair[I32, I32]) {}             // Error：Source[I32].Item が I64 と String の両方
+fn b[T, U](p: any Pair2[T, T, T, U]) {}    // Error：Source[T].Item が T と U の両方（等しいと証明できない）
+fn c[T](p: any Pair2[T, T, T, T]) {}       // OK：等しくしたい場合は同じ型引数で書く
+fn d(p: any Same[I32, I32]) {}             // OK：束縛が一致
+fn e[T, U](p: any Pair[T, U]) {}           // OK：Source[T] と Source[U] は別候補
+fn f[P](p: P) where P: Pair[I32, I32] {}   // Error：where でも同じ
+```
+
+具体化の時点で改めて検査することはしません。`e` を `T = U` で具体化しても、その型に準拠できる型はなく値を作れないうえ、ジェネリクス側では二つの `Source` 由来のメンバが曖昧なため呼べません。
+
 ```plew
 fn first[T](it: T) -> Optional[T.Item] where T: Iterator {   // T.Item は T#Iterator.Item の短縮
     return it.next()
@@ -440,6 +460,8 @@ fn f[T](i: any Iterator[Item = T])  // OK（T は呼び出しで具体化され�
 any Add                             // Error：型引数 Rhs・関連型 Output が未指定
 any Add[I32, Output = I32]          // OK
 ```
+
+継承によって同じ親instanceへ合流する関連型の束縛は、等しいと証明できなければなりません（[合流した継承の関連型束縛](#合流した継承の関連型束縛は等しくなければならない)）。
 
 この縛りにより、`any P` の中で**まだ消去されているのは `Self` だけ**になります（関連型は具体型に確定済み）。次の呼び出し規則がこの一点だけで決まります。
 
