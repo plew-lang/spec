@@ -195,11 +195,22 @@ fn a(p: any Pair[I32, I32]) {}             // Error：Source[I32].Item が I64 �
 fn b[T, U](p: any Pair2[T, T, T, U]) {}    // Error：Source[T].Item が T と U の両方（等しいと証明できない）
 fn c[T](p: any Pair2[T, T, T, T]) {}       // OK：等しくしたい場合は同じ型引数で書く
 fn d(p: any Same[I32, I32]) {}             // OK：束縛が一致
-fn e[T, U](p: any Pair[T, U]) {}           // OK：Source[T] と Source[U] は別候補
+fn e[T, U](p: any Pair[T, U]) {}           // Error：T = U で Source[T] と Source[U] が合流しうる
+fn g(p: any Pair[I32, I64]) {}             // OK：Source[I32] と Source[I64] は合流しない
 fn f[P](p: P) where P: Pair[I32, I32] {}   // Error：where でも同じ
 ```
 
-具体化の時点で改めて検査することはしません。`e` を `T = U` で具体化しても、その型に準拠できる型はなく値を作れないうえ、ジェネリクス側では二つの `Source` 由来のメンバが曖昧なため呼べません。
+型引数を含む型では、型引数の選び方次第で別々の親instanceが同じinstanceになりうるかを、書いた位置で判定します。型引数はどの型にもなりうるものとして扱い、未確定の関連型の射影も、どの型とも等しくなりうるものとして扱います。合流しうる場合は、そうなる型引数の選び方のもとで束縛が等しいと証明できなければエラーです（`e`）。こうして型を書いた位置で決めておくので、具体化（`Box[I32]` と書く、ジェネリック関数を呼ぶ）の時点では改めて検査しません。具体化して初めて合流する型は、すでに書いた位置で拒否されています。
+
+```plew
+trait Mirror[A, B]: Source[A, Item = A] + Source[B, Item = B] {}
+
+struct Box[T] { val v: any Pair[T, I32] }  // Error：T = I32 で合流し、Item が I64 と String
+fn s[T, U](p: any Same[T, U]) {}           // OK：合流しても Item はともに I64
+fn m[T, U](p: any Mirror[T, U]) {}         // OK：合流するのは T = U のときで、Item は T と U で等しい
+```
+
+具体化の時点で検査する案は採りません。エラーの位置が原因から離れ（ジェネリック関数の本体で書いた型の矛盾が、`any` を含まないシグネチャの呼び出し側で報告される）、具体化の経路すべてに同じ判定が要るためです。
 
 ```plew
 fn first[T](it: T) -> Optional[T.Item] where T: Iterator {   // T.Item は T#Iterator.Item の短縮
