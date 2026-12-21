@@ -96,7 +96,7 @@ impl Counter as Stepper {
 
 - **`impl Trait` の `self` は準拠型**（`Self: Trait`）。提供メソッドは `self` 経由で要求や同じ `impl Trait` 内の他メソッドを呼べる。本体はトレイトのインターフェースに対して**一度だけ**型検査される。
 - **トレイト所有モジュールの `impl Trait` だけがベア提供メソッドを定義できる**（型の inherent `impl Type` と同じ「所有者のみ」コヒーレンス）。`pub impl Trait` は外部 surface、修飾なし `impl Trait` は所有モジュール内限定です。第三者がトレイトに提供メソッドを足す（`itertools` 的）のは**名前付き拡張** `extension X { impl Trait { … } }` で行い、使用箇所で `#X` を明示して opt-in する（→ [拡張](09-extensions.md)）。
-- **トレイト間準拠 `impl B as A` も同じ**：`B` の全準拠型を別トレイト `A` へ準拠させる宣言は、**主語トレイト `B` を所有するモジュール内だけ**ベアに書ける（準拠は `B` 準拠型のベア表面に自動随伴）。`A` を所有するだけでは不可で、`A` owner が外部の `B` を `A` へ準拠させたい場合は `extension` 経由で `#Ext` opt-in する。複数経路で同じトレイトに届く衝突は `#` で経路を選び、trait-to-trait conformance の cycle は receiver や利用を待たない構造エラーとして reject する（→ [拡張：トレイト間準拠の衝突](09-extensions.md#トレイト間準拠の衝突は--でパスを選ぶ)、[トレイト間準拠の循環](09-extensions.md#トレイト間準拠の循環は構造エラー)）。頭なし型変数 `impl[T] T as A where T: B` は禁止（錨が無く列挙不能）で、主語トレイト `B` を錨にした `impl B as A` で書く。
+- **トレイト間準拠 `impl B as A` も同じ**：`B` の全準拠型を別トレイト `A` へ準拠させる宣言は、**主語トレイト `B` を所有するモジュール内だけ**ベアに書ける（準拠は `B` 準拠型のベア表面に自動随伴）。`A` を所有するだけでは不可で、`A` owner が外部の `B` を `A` へ準拠させたい場合は `extension` 経由で `#Ext` opt-in する。型の項は trait instance ごとに高々一つの準拠を持ち、複数経路で同じトレイトに届く宣言は型の所有モジュールで宣言時エラー、trait-to-trait conformance の cycle は receiver や利用を待たない構造エラーとして reject する（→ [拡張：準拠は型の項ごとに一つ](09-extensions.md#準拠は型の項ごとに一つ経路の衝突は宣言時エラー)、[トレイト間準拠の循環](09-extensions.md#トレイト間準拠の循環は構造エラー)）。頭なし型変数 `impl[T] T as A where T: B` は禁止（錨が無く列挙不能）で、主語トレイト `B` を錨にした `impl B as A` で書く。
 - **公開提供メソッドだけが準拠で自動随伴**：`impl A as Trait` を書けば A は `pub impl Trait` の提供メソッドをベア表面に得、`where T: Trait` 越しにも使える。修飾なし `impl Trait` の helper は外部に随伴しない。出どころは「明示した準拠／境界のトレイト」と「公開された提供メソッド」なので provenance は追える（ambient ではない）。
 - **上書き不可**：準拠側 `impl Type as Trait`（`as` あり）が witness するのは**要求だけ**。提供メソッドに別の本体を与える（上書き）ことはできない。挙動を変えたい型は名前付き `extension` に別実装を置き `#Ext` で選ぶ（Swift の protocol extension に伴う静的／動的ディスパッチの食い違いを避けるため）。
 
@@ -153,6 +153,7 @@ impl Counter as Iterator {
 - **型引数（多重 conformance）と関連型（出力）の使い分け**: 入力＝呼ぶ側が選び 1 型に複数 conformance あり得るものは**型引数**にする（`Add[Rhs]`：`Vec` は `Add[Vec]` と `Add[F64]` の両方に準拠できる）。出力＝impl が一意に決めるものは**関連型**（`type Output`・`Iterator.Item`）。1 つのトレイトが両方を持ってよい（`Add[Rhs] { type Output }`）。複数 conformance のメソッドは引数型で区別される**オーバーロード**になる（→ [メソッドのオーバーロード](07-methods-impl.md)、[型変換と演算子](../03-expressions/12-operators.md)）。
 - 関連型は**型の名前空間**に属し、メソッド・フィールドのオーバーロード集合とは別。関連型名がメソッド名と衝突することはない。`type Name = …` の充足に `via` は使わない（直接束ねる）。
 - **制約を付けられる**: `type Item: Format` のように要求側で制約を課せる。impl はその制約を満たす型で束ねる。ベア `type Item` は制約なし。
+- **トレイト間準拠を通した関連型は、generic 本体では還元しない**: `impl P as R { type Item = I64 }` があっても、`where T: P` の本体で `T#R.Item` は `I64` ではなく、`R` が `Item` に宣言した制約だけを持つ抽象的な型である。型引数の型の項が `R` の準拠を拡張で上書きしている場合があるため（→ [拡張による準拠の上書き](09-extensions.md#拡張による準拠の上書き)）。本体で具体型が必要なら `where T: R[Item = I64]` と束縛し、呼び出し位置で検査する（→ [ジェネリック本体の型検査](06-generics.md#ジェネリック本体の型検査宣言時abstract)）。
 - **外部からの射影の正規形は `T#Trait[Args].Item`**: 型変数経由で関連型を名指すときは、`#Trait` で関連型を探す起点のtrait instanceを明示し、trait が位置型引数を持つならその **全位置引数を必ず** `[...]` に書く。これは値メソッドの `a#P.foo()` と同じ「源の選択」であり、さらに trait instance を一意にする指定である。引数なし trait は `T#Iterator.Item` のように `[]` を省く。`T#Convert.Output` のように parameterized trait の引数を省く形は、たとえ現在の conformance が一つだけでも reject する（後から別 instance が加わって意味が変わるため）。関連型束縛 `Item = X` は出力を検査する制約であり、射影の instance 選択には書かない。`T.Item` は、`T` の制約集合を探索の起点として、関連型の宣言元とその完全なtrait instanceが一意に定まる場合の短縮形である。
 
 #### 継承を含む関連型の一意性
@@ -510,7 +511,7 @@ fn f(a: any Eq, b: any Eq) {        // 型として持つ・配列に入れる�
 
 メソッドの`where`条件も使用箇所で満たす必要があります。隠れた`Self`について使えるのは、存在型のtrait自身・明示的な継承・関連型制約等が保持する保証です。束縛済みの関連型や呼出し側のgeneric前提は、それぞれ確定した型・前提として検査します。
 
-**`any P`への型消去は、`#P`による準拠経路の優先指定を意味しません。** `impl P as Q`というトレイト間準拠があるだけでは、隠れた具体型についてQへの一意な準拠経路まで保証しません。例えば具体型SがP・Rに準拠し、`impl P as Q`と`impl R as Q`が併存する場合、SのQ準拠は曖昧です。Sを`any P`へ入れても、その曖昧性が暗黙にP経由へ解消されることはありません。
+**`any P`への型消去は、Pからトレイト間準拠で導ける別traitの準拠を保持しません。** `impl P as Q`があれば隠れた具体型はQにも準拠しますが、そのQ準拠は具体型の項（拡張ビューを含む）が決めるもので、拡張が上書きしている場合もあります（[拡張による準拠の上書き](09-extensions.md#拡張による準拠の上書き)）。存在型が保持するのは、Pのwitnessと、Pの継承・関連型制約が保証するものだけです。Pのwitnessから`impl P as Q`の実装を取り出して代わりに使うことはせず、実行時に別traitの準拠を探すこともしません（[ダウンキャストは無い](#ダウンキャストは無い)）。
 
 ```plew
 trait Q {}
@@ -518,7 +519,7 @@ trait P { fn get() -> I64 where Self: Q }
 impl P as Q {}
 
 fn probe(value: any P) -> I64 {
-    return value.get() // Error：any Pは隠れSelfの一意なQ準拠を保証しない
+    return value.get() // Error：any Pは隠れSelfのQ準拠を保持しない
 }
 ```
 
