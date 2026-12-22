@@ -401,7 +401,7 @@ for val s in shapes {
 
 ### generic呼び出しでの暗黙opening
 
-存在型そのものをTへ束縛して宣言条件を満たせる場合、そのまま渡します。中の具体Selfに対するtrait準拠が必要な場合だけ、保持するwitnessを使ってそのSelfを開きます。存在型自身をtraitへ自動準拠させる規則ではありません。
+存在型そのものをTへ束縛して宣言条件を満たせる場合、そのまま渡します。中の具体Selfに対するtrait準拠が必要な場合だけ、保持するwitnessを使ってそのSelfを開きます（Pからベアなトレイト間準拠で届く準拠は、そのwitnessから作ります）。存在型自身をtraitへ自動準拠させる規則ではありません。
 
 ```plew
 fn equalToItself[T](value: T) -> Bool where T: Eq {
