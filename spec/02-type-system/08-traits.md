@@ -127,7 +127,7 @@ a#Q.foo()             // Q の foo
 // (1) 片方の準拠を拡張に閉じる → もう片方がベア既定
 impl A as P {}
 extension AWithQ { impl A as Q {} }
-// a.foo() → P・a#AWithQ.foo() → Q
+// a.foo() → P・a#AWithQ#Q.foo() → Q（a#AWithQ.foo() は P・Q で曖昧）
 
 // (2) inherent メソッドでベアを奪う
 impl A { fn foo() { … } }
